@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打印机API测试工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2196F3;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #1976D2;
+        }
+        button.secondary {
+            background-color: #4CAF50;
+        }
+        button.secondary:hover {
+            background-color: #45a049;
+        }
+        button.warning {
+            background-color: #FF9800;
+        }
+        button.warning:hover {
+            background-color: #F57C00;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #2196F3;
+            min-height: 50px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .result.error {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+        }
+        .result.success {
+            border-left-color: #4CAF50;
+            background-color: #e8f5e9;
+        }
+        .btn-group {
+            margin-top: 15px;
+        }
+        .info {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #1565C0;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* 循环设置样式 */
+        .loop-settings {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #d1d9e0;
+        }
+        .loop-input-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .loop-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .loop-field {
+            flex: 1;
+        }
+        .loop-field label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .number-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid #d1d9e0;
+        }
+        .number-input-wrapper input[type="number"] {
+            width: 70px;
+            text-align: center;
+            border: none;
+            padding: 10px 5px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2196F3;
+            background: transparent;
+            -moz-appearance: textfield;
+        }
+        .number-input-wrapper input[type="number"]::-webkit-outer-spin-button,
+        .number-input-wrapper input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .number-btn {
+            width: 36px;
+            height: 42px;
+            border: none;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+        .number-btn:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+        .number-btn:active {
+            background: #dee2e6;
+        }
+        .loop-unit {
+            margin-left: 8px;
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+        }
+        .loop-divider {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, transparent, #c1c9d0, transparent);
+        }
+        @media (max-width: 600px) {
+            .loop-settings {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .loop-divider {
+                width: 100%;
+                height: 1px;
+            }
+            .loop-input-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🖨️ 打印机API测试工具</h1>
+
+    <!-- 配置区域 -->
+    <div class="section">
+        <h2>API配置</h2>
+        <div class="info">
+            请填写您的打印机API配置信息。这些信息将用于所有API请求的签名验证。
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="user">USER (用户名)</label>
+                <input type="text" id="user" placeholder="请输入USER">
+            </div>
+            <div class="form-group">
+                <label for="ukey">UKEY (密钥)</label>
+                <input type="text" id="ukey" placeholder="请输入UKEY">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="sn">SN (打印机编号)</label>
+            <input type="text" id="sn" placeholder="请输入打印机SN号">
+        </div>
+        <div class="form-group">
+            <label for="url">API地址</label>
+            <input type="text" id="url" value="https://print.gzfyit.com/iot-cloud/Api/Open/" readonly>
+        </div>
+    </div>
+
+    <!-- 打印订单 -->
+    <div class="section">
+        <h2>1. 打印订单 (Open_printMsg)</h2>
+        <div class="info">
+            向打印机发送打印内容。支持HTML标签：&lt;CB&gt;居中加粗&lt;/CB&gt;、&lt;BR&gt;换行、&lt;QR&gt;二维码&lt;/QR&gt;、&lt;CUT&gt;切纸
+        </div>
+        <div class="form-group">
+            <label for="printContent">打印内容</label>
+            <textarea id="printContent"><CB>测试订单</CB><BR>
+名称       单价   数量   金额<BR>
+--------------------------------<BR>
+饮料       1.0    1    1.0<BR>
+鸡蛋       100.0  1    100.0<BR>
+备注: 加辣<BR>
+--------------------------------<BR>
+合计: 101.0 元<BR>
+配送地址: 广州市<BR>
+联系电话: xxx<BR>
+下单时间: 2008-08-08 08:08:08<BR>
+<QR>123456</QR><BR>
+<BR><BR><BR><BR>
+<BR><BR><BR><BR>
+<CUT></textarea>
+        </div>
+        <div class="form-group">
+            <label>🔁 循环发送设置</label>
+            <div class="loop-settings">
+                <div class="loop-input-group">
+                    <span class="loop-icon">🔢</span>
+                    <div class="loop-field">
+                        <label for="loopCount">发送次数</label>
+                        <div class="number-input-wrapper">
+                            <button type="button" class="number-btn" onclick="adjustNumber('loopCount', -1)">−</button>
+                            <input type="number" id="loopCount" value="1" min="1" max="100" placeholder="次数">
+                            <button type="button" class="number-btn" onclick="adjustNumber('loopCount', 1)">+</button>
+                        </div>
+                        <span class="loop-unit">次</span>
+                    </div>
+                </div>
+                <div class="loop-divider"></div>
+                <div class="loop-input-group">
+                    <span class="loop-icon">⏱️</span>
+                    <div class="loop-field">
+                        <label for="loopInterval">间隔时间</label>
+                        <div class="number-input-wrapper">
+                            <button type="button" class="number-btn" onclick="adjustNumber('loopInterval', -100)">−</button>
+                            <input type="number" id="loopInterval" value="1000" min="100" step="100" placeholder="毫秒">
+                            <button type="button" class="number-btn" onclick="adjustNumber('loopInterval', 100)">+</button>
+                        </div>
+                        <span class="loop-unit">ms</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button onclick="printOrder()">🖨️ 发送单次打印</button>
+            <button class="secondary" onclick="printOrderLoop()">🔄 循环发送打印</button>
+            <button class="warning" onclick="stopLoop()" id="stopBtn" style="display:none;">⏹️ 停止循环</button>
+        </div>
+        <div id="printResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- 查询订单状态 -->
+    <div class="section">
+        <h2>2. 查询订单状态 (Open_queryOrderState)</h2>
+        <div class="info">
+            查询已提交订单的打印状态。订单ID从打印接口返回的data字段获取。
+        </div>
+        <div class="form-group">
+            <label for="orderId">订单ID (Order ID)</label>
+            <input type="text" id="orderId" placeholder="请输入订单ID，例如: 2025111985520232636137472">
+        </div>
+        <div class="btn-group">
+            <button class="secondary" onclick="queryOrderState()">🔍 查询订单状态</button>
+        </div>
+        <div id="orderResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- 查询打印机状态 -->
+    <div class="section">
+        <h2>3. 查询打印机状态 (Open_queryPrinterStatus)</h2>
+        <div class="info">
+            查询打印机的在线状态、纸张情况等。
+        </div>
+        <div class="btn-group">
+            <button class="secondary" onclick="queryPrinterStatus()">📊 查询打印机状态</button>
+        </div>
+        <div id="printerResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- 设置打印机类型 -->
+    <div class="section">
+        <h2>4. 设置打印机类型 (Open_setPrintType)</h2>
+        <div class="info">
+            设置打印机的纸张宽度类型：58mm 或 80mm。
+        </div>
+        <div class="form-group">
+            <label for="printerType">打印机类型</label>
+            <select id="printerType" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                <option value="58">58mm</option>
+                <option value="80" selected>80mm</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button class="warning" onclick="setPrinterType()">⚙️ 设置打印机类型</button>
+        </div>
+        <div id="typeResult" class="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        const API_URL = 'https://print.gzfyit.com/iot-cloud/Api/Open/';
+
+        // 生成SHA1签名
+        async function generateSignature(user, ukey, stime) {
+            const str = user + ukey + stime;
+            console.log('签名字符串:', str);
+            const encoder = new TextEncoder();
+            const data = encoder.encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-1', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // 获取配置
+        function getConfig() {
+            return {
+                user: document.getElementById('user').value.trim(),
+                ukey: document.getElementById('ukey').value.trim(),
+                sn: document.getElementById('sn').value.trim()
+            };
+        }
+
+        // 验证配置
+        function validateConfig() {
+            const config = getConfig();
+            if (!config.user) {
+                alert('请输入USER');
+                return false;
+            }
+            if (!config.ukey) {
+                alert('请输入UKEY');
+                return false;
+            }
+            if (!config.sn) {
+                alert('请输入SN');
+                return false;
+            }
+            return true;
+        }
+
+        // 显示结果
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result ' + (isError ? 'error' : 'success');
+            if (typeof data === 'object') {
+                element.textContent = JSON.stringify(data, null, 2);
+            } else {
+                element.textContent = data;
+            }
+        }
+
+        // 发送POST请求
+        async function sendRequest(params) {
+            const formData = new URLSearchParams();
+            for (const [key, value] of Object.entries(params)) {
+                formData.append(key, value);
+            }
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP错误: ${response.status}`);
+            }
+
+            return await response.json();
+        }
+
+        // 循环控制变量
+        let isLoopRunning = false;
+        let loopTimeoutId = null;
+        let currentLoopIndex = 0;
+
+        // 1. 打印订单
+        async function printOrder() {
+            console.log('printOrder 被调用，时间:', new Date().toISOString());
+            if (!validateConfig()) return;
+
+            const config = getConfig();
+            const content = document.getElementById('printContent').value;
+            const stime = Math.floor(Date.now() / 1000).toString();
+
+            try {
+                const sig = await generateSignature(config.user, config.ukey, stime);
+                
+                const params = {
+                    user: config.user,
+                    stime: stime,
+                    content: content,
+                    sn: config.sn,
+                    sig: sig,
+                    apiname: 'Open_printMsg'
+                };
+
+                showResult('printResult', '正在发送请求...');
+                const result = await sendRequest(params);
+                showResult('printResult', result);
+            } catch (error) {
+                showResult('printResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        // 循环发送打印
+        async function printOrderLoop() {
+            if (!validateConfig()) return;
+
+            const count = parseInt(document.getElementById('loopCount').value) || 1;
+            const interval = parseInt(document.getElementById('loopInterval').value) || 1000;
+            const baseContent = document.getElementById('printContent').value;
+            const config = getConfig();
+
+            isLoopRunning = true;
+            currentLoopIndex = 0;
+            document.getElementById('stopBtn').style.display = 'inline-block';
+
+            const results = [];
+
+            async function sendOne() {
+                if (!isLoopRunning || currentLoopIndex >= count) {
+                    isLoopRunning = false;
+                    document.getElementById('stopBtn').style.display = 'none';
+                    showResult('printResult', `循环发送完成！\n共发送 ${currentLoopIndex} 次\n\n详细结果:\n${JSON.stringify(results, null, 2)}`);
+                    return;
+                }
+
+                currentLoopIndex++;
+                const stime = Math.floor(Date.now() / 1000).toString();
+                
+                // 替换第一行的打印次数
+                let content = baseContent;
+                const lines = content.split('\n');
+                if (lines.length > 0) {
+                    // 替换第一行中的 "测试" 或添加次数标记
+                    if (lines[0].includes('测试')) {
+                        lines[0] = lines[0].replace(/测试打印\d*/, `测试打印${currentLoopIndex}`).replace(/测试\d*/, `测试${currentLoopIndex}`);
+                    } else {
+                        lines[0] = `<CB>测试打印${currentLoopIndex}</CB><BR>`;
+                    }
+                    content = lines.join('\n');
+                } else {
+                    content = `<CB>测试打印${currentLoopIndex}</CB><BR>`;
+                }
+
+                try {
+                    const sig = await generateSignature(config.user, config.ukey, stime);
+                    
+                    const params = {
+                        user: config.user,
+                        stime: stime,
+                        content: content,
+                        sn: config.sn,
+                        sig: sig,
+                        apiname: 'Open_printMsg'
+                    };
+
+                    showResult('printResult', `正在发送第 ${currentLoopIndex}/${count} 次...`);
+                    const result = await sendRequest(params);
+                    results.push({
+                        index: currentLoopIndex,
+                        status: 'success',
+                        data: result
+                    });
+
+                    // 继续下一次
+                    if (isLoopRunning && currentLoopIndex < count) {
+                        loopTimeoutId = setTimeout(sendOne, interval);
+                    } else {
+                        sendOne(); // 完成最后的状态更新
+                    }
+                } catch (error) {
+                    results.push({
+                        index: currentLoopIndex,
+                        status: 'error',
+                        message: error.message
+                    });
+                    
+                    if (isLoopRunning && currentLoopIndex < count) {
+                        loopTimeoutId = setTimeout(sendOne, interval);
+                    } else {
+                        sendOne();
+                    }
+                }
+            }
+
+            sendOne();
+        }
+
+        // 停止循环
+        function stopLoop() {
+            isLoopRunning = false;
+            if (loopTimeoutId) {
+                clearTimeout(loopTimeoutId);
+                loopTimeoutId = null;
+            }
+            document.getElementById('stopBtn').style.display = 'none';
+            showResult('printResult', `循环已停止，已发送 ${currentLoopIndex} 次`);
+        }
+
+        // 2. 查询订单状态
+        async function queryOrderState() {
+            if (!validateConfig()) return;
+
+            const orderId = document.getElementById('orderId').value.trim();
+            if (!orderId) {
+                alert('请输入订单ID');
+                return;
+            }
+
+            const config = getConfig();
+            const stime = Math.floor(Date.now() / 1000).toString();
+
+            try {
+                const sig = await generateSignature(config.user, config.ukey, stime);
+                
+                const params = {
+                    user: config.user,
+                    stime: stime,
+                    sig: sig,
+                    apiname: 'Open_queryOrderState',
+                    orderid: orderId
+                };
+
+                showResult('orderResult', '正在查询...');
+                const result = await sendRequest(params);
+                showResult('orderResult', result);
+            } catch (error) {
+                showResult('orderResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        // 3. 查询打印机状态
+        async function queryPrinterStatus() {
+            if (!validateConfig()) return;
+
+            const config = getConfig();
+            const stime = Math.floor(Date.now() / 1000).toString();
+
+            try {
+                const sig = await generateSignature(config.user, config.ukey, stime);
+                
+                const params = {
+                    user: config.user,
+                    stime: stime,
+                    sig: sig,
+                    apiname: 'Open_queryPrinterStatus',
+                    sn: config.sn
+                };
+
+                showResult('printerResult', '正在查询...');
+                const result = await sendRequest(params);
+                showResult('printerResult', result);
+            } catch (error) {
+                showResult('printerResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        // 4. 设置打印机类型
+        async function setPrinterType() {
+            if (!validateConfig()) return;
+
+            const config = getConfig();
+            const type = document.getElementById('printerType').value;
+            const stime = Math.floor(Date.now() / 1000).toString();
+
+            try {
+                const sig = await generateSignature(config.user, config.ukey, stime);
+                
+                const params = {
+                    user: config.user,
+                    stime: stime,
+                    sig: sig,
+                    sn: config.sn,
+                    type: type,
+                    apiname: 'Open_setPrintType'
+                };
+
+                showResult('typeResult', '正在设置...');
+                const result = await sendRequest(params);
+                showResult('typeResult', result);
+            } catch (error) {
+                showResult('typeResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        // 数字输入框加减控制
+        function adjustNumber(inputId, delta) {
+            const input = document.getElementById(inputId);
+            let value = parseInt(input.value) || 0;
+            const min = parseInt(input.min) || 0;
+            value += delta;
+            if (value < min) value = min;
+            if (input.max && value > parseInt(input.max)) value = parseInt(input.max);
+            input.value = value;
+        }
+
+        // 页面加载时从localStorage恢复配置
+        window.onload = function() {
+            const savedUser = localStorage.getItem('print_user');
+            const savedUkey = localStorage.getItem('print_ukey');
+            const savedSn = localStorage.getItem('print_sn');
+            
+            if (savedUser) document.getElementById('user').value = savedUser;
+            if (savedUkey) document.getElementById('ukey').value = savedUkey;
+            if (savedSn) document.getElementById('sn').value = savedSn;
+        };
+
+        // 保存配置到localStorage
+        document.getElementById('user').addEventListener('change', function() {
+            localStorage.setItem('print_user', this.value);
+        });
+        document.getElementById('ukey').addEventListener('change', function() {
+            localStorage.setItem('print_ukey', this.value);
+        });
+        document.getElementById('sn').addEventListener('change', function() {
+            localStorage.setItem('print_sn', this.value);
+        });
+    </script>
+</body>
+</html>
